@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Cafe | Coffee & Bakery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#fffaf5;color:#2b1d12}
+header{position:sticky;top:0;z-index:100;background:#2b1d12;color:white;display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+header h1{font-size:24px}
+header h1 span{color:#e8a87c}
+nav a{color:white;text-decoration:none;margin:0 10px;font-size:14px}
+.cart-btn{background:#e8a87c;color:white;border:none;padding:10px 18px;border-radius:30px;font-weight:bold;cursor:pointer}
+.hero{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1200');background-size:cover;background-position:center;color:white;text-align:center;padding:80px 20px}
+.hero h2{font-size:48px}
+.hero p{font-size:18px;margin-top:10px;opacity:.95}
+.hero a{display:inline-block;background:#e8a87c;color:white;padding:13px 30px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:20px}
+.container{max-width:1000px;margin:auto;padding:20px}
+.search-bar{display:flex;gap:10px;margin:20px 0}
+.search-bar input{flex:1;padding:13px 16px;border:2px solid #ead9c8;border-radius:30px;outline:none;font-size:15px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.filters button{padding:9px 18px;border-radius:30px;border:1px solid #e8a87c;background:white;cursor:pointer;font-weight:600}
+.filters button.active{background:#2b1d12;color:white;border-color:#2b1d12}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 5px 18px rgba(0,0,0,.07)}
+.card img{width:100%;height:180px;object-fit:cover}
+.card-body{padding:16px}
+.card-body h3{font-size:18px}
+.card-body p{font-size:13px;color:#888;margin:6px 0 10px}
+.price-row{display:flex;justify-content:space-between;align-items:center}
+.price-row b{font-size:18px;color:#8b4513}
+.add-btn{background:#2b1d12;color:white;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:bold}
+.combo{background:#fff3e0;border-radius:18px;padding:22px;margin:30px 0}
+.combo h2{margin-bottom:12px;color:#8b4513}
+.combo-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #ddd}
+.cart-drawer{position:fixed;top:0;right:-100%;width:380px;max-width:92%;height:100%;background:white;z-index:200;box-shadow:-5px 0 20px rgba(0,0,0,.2);transition:.3s;padding:20px;overflow-y:auto}
+.cart-drawer.open{right:0}
+.cart-drawer h2{display:flex;justify-content:space-between}
+.close-btn{background:none;border:none;font-size:22px;cursor:pointer}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid #ddd;background:white;cursor:pointer;font-weight:bold}
+.checkout{background:#25D366;color:white;width:100%;padding:14px;border:none;border-radius:30px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:15px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:150}
+.overlay.show{display:block}
+.reviews{background:white;border-radius:18px;padding:22px;margin:30px 0}
+.review{border-bottom:1px solid #eee;padding:12px 0}
+.review:last-child{border:none}
+.stars{color:#ffb400;font-size:18px}
+footer{background:#2b1d12;color:white;text-align:center;padding:28px;margin-top:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.hero h2{font-size:34px}nav{display:none}}
+@media(max-width:450px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DREAM <span>CAFE</span></h1>
+<nav><a href="#menu">Menu</a><a href="#deals">Deals</a><a href="#reviews">Reviews</a></nav>
+<button class="cart-btn" onclick="toggleCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+</header>
+
+<div class="hero">
+<h2>Fresh Coffee. Fresh Bakery.</h2>
+<p>Your favorite cafe, now with online ordering.</p>
+<a href="#menu">Order Now ↓</a>
+</div>
+
+<div class="container">
+<div class="search-bar"><input type="text" id="searchInput" placeholder="Search for coffee, cake, croissant..." onkeyup="filterItems()"></div>
+<div class="filters" id="menu">
+<button class="active" onclick="filterCat('all',this)">All</button>
+<button onclick="filterCat('coffee',this)">Coffee</button>
+<button onclick="filterCat('cold',this)">Cold Coffee</button>
+<button onclick="filterCat('bakery',this)">Bakery</button>
+<button onclick="filterCat('cake',this)">Cakes</button>
+<button onclick="filterCat('breakfast',this)">Breakfast</button>
+</div>
+<div class="grid" id="productGrid"></div>
+
+<div class="combo" id="deals">
+<h2>Best Combo Deals</h2>
+<div class="combo-item"><div><b>Coffee + Croissant</b><p style="font-size:13px;color:#888">Any hot coffee + butter croissant</p></div><div><b>Rs. 650</b> <button class="add-btn" onclick="addToCart('Coffee + Croissant',650)">Add +</button></div></div>
+<div class="combo-item"><div><b>Coffee + Brownie</b><p style="font-size:13px;color:#888">Any coffee + brownie</p></div><div><b>Rs. 850</b> <button class="add-btn" onclick="addToCart('Coffee + Brownie',850)">Add +</button></div></div>
+<div class="combo-item"><div><b>Friends Deal For 2</b><p style="font-size:13px;color:#888">2 coffees + 2 donuts</p></div><div><b>Rs. 1100</b> <button class="add-btn" onclick="addToCart('Friends Deal For 2',1100)">Add +</button></div></div>
+</div>
+
+<div class="reviews" id="reviews">
+<h2>What Our Customers Say</h2>
+<div style="text-align:center;padding:15px 0"><div class="stars">★★★★★</div><h3 style="font-size:36px">4.9 / 5.0</h3><p style="color:#888">Based on 1,240 reviews</p></div>
+<div class="review"><div class="stars">★★★★★</div><b>Ayesha K.</b><p>The best latte in the city! Croissants are always fresh. My favorite place to study.</p></div>
+<div class="review"><div class="stars">★★★★★</div><b>Ali R.</b><p>Ordered online, delivered hot in 20 minutes. Biscoff cheesecake is amazing.</p></div>
+<div class="review"><div class="stars">★★★★☆</div><b>Fatima S.</b><p>Beautiful ambiance, great coffee. A little busy on weekends but worth it.</p></div>
+<div style="margin-top:15px">
+<input type="text" id="reviewName" placeholder="Your Name" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px">
+<textarea id="reviewText" placeholder="Write your review..." style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"></textarea>
+<button onclick="submitReview()" style="background:#2b1d12;color:white;padding:11px 22px;border:none;border-radius:20px;margin-top:8px;cursor:pointer;font-weight:bold">Submit Review</button>
+</div>
+</div>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+<h2>Your Cart <button class="close-btn" onclick="toggleCart()">✕</button></h2>
+<p style="color:#888;font-size:14px;margin:8px 0">Free delivery on orders over Rs. 1500</p>
+<div id="cartItems"><p style="color:#999;padding:20px 0;text-align:center">Your cart is empty.<br>Add something delicious!</p></div>
+<hr style="margin:15px 0">
+<div style="display:flex;justify-content:space-between"><b>Subtotal:</b><b id="subtotal">Rs. 0</b></div>
+<div style="display:flex;justify-content:space-between;margin-top:6px"><span>Delivery:</span><span id="delivery">Rs. 150</span></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:18px"><b>Total:</b><b id="total">Rs. 0</b></div>
+<input type="text" id="custName" placeholder="Your Name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:15px">
+<input type="text" id="custAddress" placeholder="Delivery Address" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px">
+<button class="checkout" onclick="checkout()">Order on WhatsApp →</button>
+<button onclick="clearCart()" style="background:none;border:none;color:#999;width:100%;margin-top:10px;cursor:pointer">Clear Cart</button>
+</div>
+
+<footer>
+<p><b>DREAM CAFE</b> | XYZ | Open 9 AM - 11 PM</p>
+<p style="font-size:13px;opacity:.7;margin-top:6px">© 2026 Dream Cafe | Website by Hamna Manzoor</p>
+</footer>
+
+<script>
+const products=[
+{name:"Espresso",desc:"Strong & bold single shot",price:300,cat:"coffee",img:"https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500"},
+{name:"Cappuccino",desc:"Espresso + steamed milk + foam",price:450,cat:"coffee",img:"https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500"},
+{name:"Cafe Latte",desc:"Smooth & creamy",price:480,cat:"coffee",img:"https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500"},
+{name:"Caramel Latte",desc:"With caramel syrup",price:550,cat:"coffee",img:"https://images.unsplash.com/photo-1485808191679-5f86510681a4?w=500"},
+{name:"Hot Chocolate",desc:"Rich chocolate with cream",price:500,cat:"coffee",img:"https://images.unsplash.com/photo-1517578239113-b03992dcdd25?w=500"},
+{name:"Iced Americano",desc:"Chilled & refreshing",price:450,cat:"cold",img:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500"},
+{name:"Iced Latte",desc:"Cold milk + espresso + ice",price:500,cat:"cold",img:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500"},
+{name:"Oreo Cold Coffee",desc:"Everyone's favourite",price:650,cat:"cold",img:"https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500"},
+{name:"Butter Croissant",desc:"Flaky, golden & buttery",price:280,cat:"bakery",img:"https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500"},
+{name:"Chocolate Croissant",desc:"Filled with chocolate",price:350,cat:"bakery",img:"https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500"},
+{name:"Blueberry Muffin",desc:"Soft & fruity",price:300,cat:"bakery",img:"https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=500"},
+{name:"Cinnamon Roll",desc:"With cream cheese frosting",price:380,cat:"bakery",img:"https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=500"},
+{name:"Dream Chocolate Cake",desc:"Our signature cake",price:450,cat:"cake",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500"},
+{name:"Lotus Biscoff Cheesecake",desc:"Creamy & crunchy",price:650,cat:"cake",img:"https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500"},
+{name:"Red Velvet Slice",desc:"Soft & velvety",price:500,cat:"cake",img:"https://images.unsplash.com/photo-1586788680434-30d324b2d46f?w=500"},
+{name:"Brownie with Ice Cream",desc:"Warm brownie + vanilla scoop",price:550,cat:"cake",img:"https://images.unsplash.com/photo-1606313564200-e9b5e6a3e4a4?w=500"},
+{name:"Dream Breakfast Platter",desc:"Egg, toast, beans, tea/coffee",price:850,cat:"breakfast",img:"https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=500"},
+{name:"French Toast with Honey",desc:"With berries",price:600,cat:"breakfast",img:"https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=500"},
+];
+let cart=[];let currentCat='all';
+function render(){let search=document.getElementById('searchInput').value.toLowerCase();let grid=document.getElementById('productGrid');grid.innerHTML='';products.filter(p=>(currentCat==='all'||p.cat===currentCat)&&p.name.toLowerCase().includes(search)).forEach(p=>{grid.innerHTML+=`<div class="card"><img src="${p.img}"><div class="card-body"><h3>${p.name}</h3><p>${p.desc}</p><div class="price-row"><b>Rs. ${p.price}</b><button class="add-btn" onclick="addToCart('${p.name}',${p.price})">Add +</button></div></div></div>`;});}
+function filterCat(cat,btn){currentCat=cat;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function filterItems(){render();}
+function addToCart(name,price){let found=cart.find(i=>i.name===name);if(found)found.qty++;else cart.push({name,price,qty:1});updateCart();if(!document.getElementById('cartDrawer').classList.contains('open'))toggleCart();}
+function updateCart(){document.getElementById('cartCount').innerText=cart.reduce((s,i)=>s+i.qty,0);let box=document.getElementById('cartItems');if(cart.length===0){box.innerHTML='<p style="color:#999;padding:20px 0;text-align:center">Your cart is empty.<br>Add something delicious!</p>';}else{box.innerHTML=cart.map((item,idx)=>`<div class="cart-item"><div><b>${item.name}</b><br><span style="color:#888">Rs. ${item.price}</span></div><div class="qty"><button onclick="changeQty(${idx},-1)">-</button> ${item.qty} <button onclick="changeQty(${idx},1)">+</button></div><b>Rs. ${item.price*item.qty}</b></div>`).join('');}let sub=cart.reduce((s,i)=>s+i.price*i.qty,0);let del=sub===0?0:(sub>=1500?0:150);document.getElementById('subtotal').innerText='Rs. '+sub;document.getElementById('delivery').innerText=sub===0?'Rs. 0':(del===0?'FREE':'Rs. '+del);document.getElementById('total').innerText='Rs. '+(sub+del);}
+function changeQty(idx,d){cart[idx].qty+=d;if(cart[idx].qty<=0)cart.splice(idx,1);updateCart();}
+function clearCart(){cart=[];updateCart();}
+function toggleCart(){document.getElementById('cartDrawer').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+function checkout(){if(cart.length===0){alert('Your cart is empty!');return;}let name=document.getElementById('custName').value||'Customer';let addr=document.getElementById('custAddress').value||'Not provided';let total=document.getElementById('total').innerText;let msg=`Hello Dream Cafe! I want to order:\n\n`+cart.map(i=>`${i.name} x ${i.qty} = Rs. ${i.price*i.qty}`).join('\n')+`\n\nTotal: ${total}\nName: ${name}\nAddress: ${addr}`;window.open('https://wa.me/923000000000?text='+encodeURIComponent(msg),'_blank');}
+function submitReview(){let n=document.getElementById('reviewName').value||'Guest';let t=document.getElementById('reviewText').value;if(!t){alert('Please write a review');return;}alert('Thank you '+n+'! Your review has been submitted.');document.getElementById('reviewText').value='';}
+render();
+</script>
+</body>
+</html>
